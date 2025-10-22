@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/services.dart'; // For clipboard functionality
 import 'package:share_plus/share_plus.dart'; // For sharing functionality
+import 'dart:io'; // For platform check
 
 void main() {
   runApp(const MaterialApp(
@@ -92,6 +93,19 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> shareText(String text) async {
+    try {
+      // Check if platform supports sharing
+      if (Platform.isAndroid || Platform.isIOS) {
+        await Share.share(text);
+      } else {
+        showSnackbar('Sharing is not supported on this platform!');
+      }
+    } catch (e) {
+      showSnackbar('Error while sharing: $e');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -108,27 +122,30 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 0,
+        elevation: 4,
+        toolbarHeight: 90, // Proper height for 3 lines without overlap
         title: const Text(
-          'Encryption & Decryption Application',
+          'Encryption & Decryption\nMessaging Application\n(EDMA)',
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 24,
+            fontSize: 20,
             color: Colors.white,
+            height: 1.3, // line spacing
           ),
         ),
-        backgroundColor: Colors.blue, // Set AppBar color to green
-        centerTitle: true, // Center the title
+        backgroundColor: Colors.blue,
+        centerTitle: true,
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
             Tab(icon: Icon(Icons.lock), text: 'Encryption'),
             Tab(icon: Icon(Icons.lock_open), text: 'Decryption'),
           ],
-          labelColor:
-              Colors.white, // Active tab text and icon color (Encryption)
-          unselectedLabelColor:
-              Colors.white70, // Inactive tab text and icon color (Decryption)
-          indicatorColor: Colors.red, // Active tab indicator color (Encryption)
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+          indicatorColor: Colors.red,
         ),
       ),
       body: Column(
@@ -137,6 +154,7 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
             child: TabBarView(
               controller: _tabController,
               children: [
+                // Encryption Tab
                 SingleChildScrollView(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -157,7 +175,7 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                               controller: _encryptMessageController,
                               maxLines: 5,
                               decoration: const InputDecoration(
-                                labelText: 'Enter message to encrypt',
+                                labelText: 'Enter Message to Encrypt',
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.message),
                               ),
@@ -178,7 +196,7 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                             child: TextField(
                               controller: _encryptKeyController,
                               decoration: const InputDecoration(
-                                labelText: 'Enter encryption key',
+                                labelText: 'Enter Encryption Key',
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.key),
                               ),
@@ -196,10 +214,8 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                       ElevatedButton(
                         onPressed: encryptMessage,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              Colors.red, // Set button background to red
-                          foregroundColor:
-                              Colors.white, // Set button text color to white
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white,
                         ),
                         child: const Text('Encrypt Message'),
                       ),
@@ -235,9 +251,8 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                                       tooltip: 'Copy',
                                     ),
                                     IconButton(
-                                      onPressed: () {
-                                        Share.share(_encryptedText);
-                                      },
+                                      onPressed: () =>
+                                          shareText(_encryptedText),
                                       icon: const Icon(Icons.share),
                                       tooltip: 'Share',
                                     ),
@@ -250,6 +265,8 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                     ],
                   ),
                 ),
+
+                // Decryption Tab
                 SingleChildScrollView(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -270,7 +287,7 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                               controller: _decryptMessageController,
                               maxLines: 5,
                               decoration: const InputDecoration(
-                                labelText: 'Enter encrypted message',
+                                labelText: 'Enter Encrypted Message',
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.lock_open),
                               ),
@@ -291,7 +308,7 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                             child: TextField(
                               controller: _decryptKeyController,
                               decoration: const InputDecoration(
-                                labelText: 'Enter decryption key',
+                                labelText: 'Enter Decryption Key',
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.vpn_key),
                               ),
@@ -309,10 +326,8 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                       ElevatedButton(
                         onPressed: decryptMessage,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              Colors.green, // Set button background to green
-                          foregroundColor:
-                              Colors.white, // Set button text color to white
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
                         ),
                         child: const Text('Decrypt Message'),
                       ),
@@ -348,9 +363,8 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
                                       tooltip: 'Copy',
                                     ),
                                     IconButton(
-                                      onPressed: () {
-                                        Share.share(_decryptedText);
-                                      },
+                                      onPressed: () =>
+                                          shareText(_decryptedText),
                                       icon: const Icon(Icons.share),
                                       tooltip: 'Share',
                                     ),
@@ -369,7 +383,7 @@ class _BottomTabbarExampleState extends State<BottomTabbarExample>
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Text(
-              'Developed by P Radhakrishnan',
+              'Designed by P Radhakrishnan',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
