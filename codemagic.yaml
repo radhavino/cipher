@@ -1,0 +1,12 @@
+workflows:
+  ios-build:
+    name: Build iOS IPA for EDMA
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - flutter pub get
+      - flutter build ipa --release
+    artifacts:
+      - build/ios/ipa/*.ipa
